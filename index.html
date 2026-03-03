@@ -4,62 +4,41 @@
     <meta charset="UTF-8">
     <title>Magic Auth P1 Probe</title>
     <script src="https://auth.magic.link/sdk"></script>
-    <style>
-        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f4f4f9; margin: 0; }
-        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 350px; text-align: center; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background: #6851ff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        #result { background: #272822; color: #f8f8f2; padding: 1rem; border-radius: 5px; width: 90%; max-width: 600px; overflow-x: auto; margin-top: 20px; font-size: 12px; min-height: 50px; white-space: pre-wrap; word-break: break-all; }
-    </style>
 </head>
-<body>
+<body style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f4f4f9;">
+    <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 350px; text-align: center;">
+        <h2>Magic Auth Test</h2>
+        <input type="email" id="email" placeholder="Enter email" value="iqbalup18@gmail.com" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px;" />
+        <button id="loginBtn" style="width: 100%; padding: 10px; background: #6851ff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Log In</button>
+    </div>
+    <div id="status" style="margin-top: 20px; font-size: 14px; color: #333;">Waiting for SDK...</div>
 
-<div class="card">
-    <h2>Magic Auth Test</h2>
-    <p style="font-size: 12px; color: #666;">Target: pk_live_03612BF9A7EA4C70</p>
-    <input type="email" id="email" placeholder="Enter email" value="iqbalup18@gmail.com" />
-    <button id="loginBtn">Log In</button>
-</div>
+    <script>
+        var magic;
+        var status = document.getElementById('status');
 
-<div id="result">Waiting for action...</div>
-
-<script>
-    var magic;
-    var resultDiv = document.getElementById('result');
-
-    // Initialize when the window loads
-    window.onload = function() {
-        try {
-            if (typeof Magic === 'undefined') {
-                resultDiv.innerText = "Error: Magic SDK failed to load. Check your internet/proxy.";
-                return;
+        window.onload = function() {
+            try {
+                // Initializing with your actual key from image_2748d0.jpg
+                magic = new Magic('pk_live_03612BF9A7EA4C70');
+                status.innerText = "SDK Initialized. Ready to hunt.";
+            } catch (e) {
+                status.innerText = "Initialization failed: " + e.message;
             }
-            magic = new Magic('pk_live_03612BF9A7EA4C70');
-            resultDiv.innerText = "SDK Initialized. Ready to hunt.";
-        } catch (e) {
-            resultDiv.innerText = "Init Error: " + e.message;
-        }
-    };
+        };
 
-    document.getElementById('loginBtn').onclick = async function() {
-        const email = document.getElementById('email').value;
-        if (!magic) {
-            resultDiv.innerText = "Error: Magic not initialized yet.";
-            return;
-        }
-
-        try {
-            resultDiv.innerText = "Requesting Magic Link for " + email + "...";
-            await magic.auth.loginWithMagicLink({ email: email });
-            
-            resultDiv.innerText = "Login successful! Fetching metadata...";
-            const metadata = await magic.user.getMetadata();
-            resultDiv.innerText = JSON.stringify(metadata, null, 2);
-        } catch (err) {
-            resultDiv.innerText = "Login Error: " + err.message;
-            console.error(err);
-        }
-    };
-</script>
+        document.getElementById('loginBtn').onclick = async function() {
+            const email = document.getElementById('email').value;
+            status.innerText = "Requesting link for " + email + "...";
+            try {
+                await magic.auth.loginWithMagicLink({ email });
+                const metadata = await magic.user.getMetadata();
+                status.innerText = "Login Success! Wallet: " + metadata.publicAddress;
+            } catch (err) {
+                status.innerText = "Error: " + err.message;
+                console.error("Full Error:", err);
+            }
+        };
+    </script>
 </body>
 </html>
